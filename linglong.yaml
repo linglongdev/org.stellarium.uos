@@ -1,0 +1,54 @@
+version: "1"
+
+package:
+  id: org.stellarium.uos
+  name: stellarium
+  version: "24.3.0.1"
+  kind: app
+  description: |
+    Stellarium is a free open source planetarium for your computer.
+    It renders realistic skies in real time with OpenGL.
+
+command:
+  - /opt/apps/org.stellarium.uos/files/bin/stellarium
+
+base: org.deepin.base/23.1.0
+runtime: org.deepin.runtime.dtk/23.1.0
+
+sources:
+  - kind: archive
+    url: https://share.cicd.getdeepin.org/ziggy-pool/linyaps-apps-packaging-CI/25M8.top500-init.stage-1.sysRepo/stellarium_24.3.orig.tar.gz
+    digest: 092bd63f23e8209f3f90651170fd36f4cb8c01533f9b0a6468a58d63e307a202
+    name: stellarium
+
+build: |
+  set -e
+  cd /project/linglong/sources/stellarium/stellarium-24.3
+  cmake -B build \
+    -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DENABLE_SHOWMYSKY=0 \
+    -DENABLE_QTWEBENGINE=0 \
+    -DENABLE_XLSX=0 \
+    -DENABLE_SPOUT=0 \
+    -DENABLE_GPS=0 \
+    -DENABLE_SCRIPTING=0 \
+    -DENABLE_MEDIA=0 \
+    -DUSE_PLUGIN_SCENERY3D=0 \
+    -DENABLE_TESTING=0 \
+    -DUSE_PLUGIN_LENSDISTORTIONESTIMATOR=0 \
+    -DUSE_PLUGIN_TELESCOPECONTROL=0
+  cmake --build build -j"$(nproc)"
+  cmake --build build --target install
+
+buildext:
+  apt:
+    build_depends:
+      - qtbase5-private-dev
+      - libqt5charts5-dev
+      - mesa-common-dev
+      - zlib1g-dev
+    depends:
+      - libqt5charts5
+      - zlib1g
